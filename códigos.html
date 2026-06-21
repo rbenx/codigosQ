@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Códigos Q y 100-800</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+
+        #question-text {
+            font-size: 26px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            min-height: 70px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,123,255,0.2);
+            transition: all 0.1s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #0056b3;
+            box-shadow: 0 6px 12px rgba(0,86,179,0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0,54,115,0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn.correct {
+            background-color: #28a745 !important;
+            box-shadow: 0 4px 10px rgba(40,167,69,0.4) !important;
+            opacity: 1 !important;
+        }
+
+        .btn.incorrect {
+            background-color: #dc3545 !important;
+            box-shadow: 0 4px 10px rgba(220,53,69,0.4) !important;
+            opacity: 1 !important;
+        }
+
+        #feedback-box {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .config-section {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .config-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #6c757d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .tag {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            border: 1px solid #ced4da;
+        }
+
+        .tag.active {
+            background-color: #e2f0fe;
+            color: #007bff;
+            border-color: #007bff;
+        }
+
+        .tag:hover {
+            transform: scale(1.05);
+        }
+
+        .footer-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .secondary-btn {
+            background-color: #6c757d;
+            font-size: 15px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 6px rgba(108,117,125,0.2);
+        }
+
+        .secondary-btn:hover:not(:disabled) {
+            background-color: #5a6268;
+        }
+
+        #study-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 500px;
+            height: 80vh;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f3f5;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #2c3e50;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            font-weight: bold;
+            color: #adb5bd;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            flex-grow: 1;
+            text-align: left;
+            padding-right: 8px;
+        }
+
+        .category-title {
+            background-color: #f1f3f5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            color: #343a40;
+            border-left: 5px solid #007bff;
+            font-size: 14px;
+        }
+
+        .code-row {
+            display: flex;
+            padding: 10px 6px;
+            border-bottom: 1px solid #f1f3f5;
+            font-size: 16px;
+            align-items: center;
+        }
+
+        .code-num {
+            font-weight: 700;
+            color: #007bff;
+            width: 75px;
+            flex-shrink: 0;
+        }
+
+        .code-desc {
+            color: #495057;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div class="config-section">
+            <div class="config-title">Filtrar códigos</div>
+            <div class="filter-tags" id="filter-container"></div>
+        </div>
+
+        <h2 id="question-text">Cargando...</h2>
+        <div class="options-grid" id="options-container"></div>
+        <div id="feedback-box"></div>
+
+        <div class="footer-buttons">
+            <button class="btn secondary-btn" onclick="openStudyModal()">Estudiar Lista</button>
+        </div>
+    </div>
+
+    <div id="study-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Lista de Códigos</h2>
+                <button class="close-btn" onclick="closeStudyModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-list-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const rawCodes = [
+            { code: "QAN", text: "Estado del Tiempo" },
+            { code: "QRM", text: "Interferencia" },
+            { code: "QRA", text: "Cuál es su nombre" },
+            { code: "QRT", text: "Cese de Transmisión (apago equipo)" },
+            { code: "QRU", text: "No Tengo nada para Ud. (Sin novedad)" },
+            { code: "QRV", text: "Estoy Preparado" },
+            { code: "QRX", text: "Volveré a llamar" },
+            { code: "RPT", text: "Repita mensaje" },
+            { code: "QRZ", text: "Nombre de su estación p/favor" },
+            { code: "QSJ", text: "Dinero en efectivo" },
+            { code: "QSL", text: "Le acuso recibo (bien copiado)" },
+            { code: "QSO", text: "Deseo comunicación directa" },
+            { code: "QTC", text: "Tengo mensaje para Ud." },
+            { code: "QTH", text: "Ubicación" },
+            { code: "QTR", text: "Hora exacta" },
+            { code: "QRK", text: "Legibilidad de la Señal" },
+            { code: "QSA", text: "Potencia de Señal" },
+            { code: "110", text: "Homicidio" },
+            { code: "120", text: "Tentativa de Homicidio" },
+            { code: "125", text: "Amenaza de Persona" },
+            { code: "130", text: "Lesión Grave" },
+            { code: "131", text: "Lesión" },
+            { code: "135", text: "Maltrato Físico" },
+            { code: "140", text: "Perturbación de la Paz Pública" },
+            { code: "145", text: "Persona Desvanecida en la Vía Pública" },
+            { code: "150", text: "Hallazgo de Cadáver" },
+            { code: "151", text: "Perturbación de la Paz de los Difuntos" },
+            { code: "155", text: "Hallazgo de Feto" },
+            { code: "160", text: "Violación de Domicilio" },
+            { code: "170", text: "Pedido de Médico Forense" },
+            { code: "180", text: "Juez de Turno" },
+            { code: "190", text: "Pedido de Auxilio" },
+            { code: "191", text: "Alerta Epidemiológicas, Epidemias y Pandemias" },
+            { code: "192", text: "Alerta Meteorológica" },
+            { code: "193", text: "Desechos Materiales Químicos, Biológicos y Radiológicos" },
+            { code: "194", text: "Pedido de Ambulancia" },
+            { code: "195", text: "Abuso de Documento de Identidad" },
+            { code: "210", text: "Robo Agravado" },
+            { code: "211", text: "Robo" },
+            { code: "212", text: "Robo Agravado en Cajero" },
+            { code: "215", text: "Alarma activada en Banco, Financiera y Cajero" },
+            { code: "216", text: "Circulación de Moneda no Auténtica" },
+            { code: "217", text: "Hurto Agravado" },
+            { code: "218", text: "Hurto" },
+            { code: "219", text: "Hurto Agravado en Banda" },
+            { code: "220", text: "Tentativa de Robo" },
+            { code: "230", text: "Robo de Vehículo" },
+            { code: "231", text: "Robo de Motocicleta" },
+            { code: "240", text: "Robo en Establecimiento Comercial" },
+            { code: "250", text: "Robo Domiciliario" },
+            { code: "260", text: "Contrabando" },
+            { code: "270", text: "Usurpación de Autoridad" },
+            { code: "280", text: "Hurto del interior de Vehículo" },
+            { code: "281", text: "Robo dentro de Vehículo" },
+            { code: "290", text: "Abandono de Vehículo" },
+            { code: "291", text: "Uso no Autorizado de Vehículo Automotor" },
+            { code: "292", text: "Apropiación" },
+            { code: "310", text: "Policía o Militar herido" },
+            { code: "320", text: "Policía o Militar Muerto" },
+            { code: "330", text: "Suicidio" },
+            { code: "331", text: "Tentativa de Suicidio" },
+            { code: "340", text: "Menor Abandonado" },
+            { code: "341", text: "Menor Infractor" },
+            { code: "350", text: "Persona Extraviada" },
+            { code: "360", text: "Trastorno Mental" },
+            { code: "365", text: "Caída de Altura" },
+            { code: "370", text: "Caída de pasajero" },
+            { code: "371", text: "Dificultad en el Tránsito Vehicular" },
+            { code: "380", text: "Accidente de tránsito c/ Víctima" },
+            { code: "390", text: "Accidente de Tránsito c/ Daño Material" },
+            { code: "391", text: "Accidente Aeronáutico" },
+            { code: "392", text: "Accidente Naval" },
+            { code: "410", text: "Disparo de Arma de Fuego" },
+            { code: "411", text: "Producción de Riesgos Comunes" },
+            { code: "420", text: "Juego de Azar" },
+            { code: "430", text: "Incendio" },
+            { code: "431", text: "Trata de Personas" },
+            { code: "440", text: "Coacción Sexual y Violación" },
+            { code: "441", text: "Acoso Sexual" },
+            { code: "442", text: "Abuso Sexual en Niños" },
+            { code: "443", text: "Tráfico de Menor" },
+            { code: "450", text: "Actos Exhibicionistas" },
+            { code: "460", text: "Estado de Ebriedad" },
+            { code: "470", text: "Fuga de Establecimiento Penal" },
+            { code: "475", text: "Fuga de su Custodia" },
+            { code: "480", text: "Persona Electrocutada" },
+            { code: "490", text: "Persona Ahogada" },
+            { code: "510", text: "Desorden en Estado de Ebriedad" },
+            { code: "511", text: "Desorden durante Eventos Deportivos y Especiales" },
+            { code: "520", text: "Desorden en Lugares Públicos" },
+            { code: "521", text: "Polución Sonora" },
+            { code: "522", text: "Delito Ambiental" },
+            { code: "525", text: "Intervención Peligrosa al Tránsito Terrestre" },
+            { code: "530", text: "Consumidor de Estupefacientes" },
+            { code: "540", text: "Tráfico de Estupefacientes" },
+            { code: "550", text: "Persona Indocumentada" },
+            { code: "560", text: "Violencia Intrafamiliar" },
+            { code: "570", text: "Simulación de Hecho Punible" },
+            { code: "571", text: "Falsa Alarma" },
+            { code: "580", text: "Procesamiento Ilícito de Desechos" },
+            { code: "610", text: "Secuestro" },
+            { code: "611", text: "Toma de Rehenes" },
+            { code: "612", text: "Privación ilegítima de Libertad" },
+            { code: "615", text: "Abigeato" },
+            { code: "620", text: "Persona Sospechosa" },
+            { code: "621", text: "Amenaza de Bomba" },
+            { code: "630", text: "Atentado Contra la Autoridad" },
+            { code: "635", text: "Delito Electoral" },
+            { code: "640", text: "Herida con Arma de Fuego" },
+            { code: "650", text: "Herida con Arma Blanca" },
+            { code: "660", text: "Resistencia" },
+            { code: "670", text: "Sustracción de Energía Eléctrica" },
+            { code: "680", text: "Tendido Eléctrico Suelto" },
+            { code: "690", text: "Invasión de Inmueble Ajeno" },
+            { code: "710", text: "Robo en una Entidad Bancaria, Financiera, Cooperativa, Casas de Cambio y afines" },
+            { code: "720", text: "Toma de rehén en una Entidad Bancaria, Financiera, Cooperativa y afines" },
+            { code: "730", text: "Atentado a una Entidad Bancaria, Financiera, Cooperativa y afines" },
+            { code: "740", text: "Flagrancia de fraude en una Entidad Bancaria, Financiera, Cooperativa y afines" },
+            { code: "750", text: "Amenaza a una Entidad Bancaria, Financiera, Cooperativa y afines" },
+            { code: "810", text: "Extorsión" },
+            { code: "820", text: "Soborno" },
+            { code: "830", text: "Violación de la ley de protección animal" },
+            { code: "840", text: "Caza no Autorizada de Animales Silvestres" },
+            { code: "850", text: "Violación de la Veda Pesquera" }
+        ];
+
+        const categories = ["Q", "100", "200", "300", "400", "500", "600", "700", "800"];
+        let activeCategories = ["Q", "100", "200", "300", "400", "500", "600", "700", "800"];
+        let currentQuestion = null;
+
+        function getCategoryOfCode(code) {
+            if (code.startsWith('Q') || code === 'RPT') return "Q";
+            return code.charAt(0) + "00";
+        }
+
+        function initFilters() {
+            const container = document.getElementById('filter-container');
+            container.innerHTML = '';
+            categories.forEach(cat => {
+                const tag = document.createElement('div');
+                tag.className = 'tag active';
+                tag.innerText = cat === "Q" ? "Filtro Q" : cat;
+                tag.onclick = () => toggleCategory(cat, tag);
+                container.appendChild(tag);
+            });
+        }
+
+        function toggleCategory(cat, element) {
+            if (activeCategories.includes(cat)) {
+                if (activeCategories.length === 1) return; // Al menos uno debe quedar activo
+                activeCategories = activeCategories.filter(c => c !== cat);
+                element.classList.remove('active');
+            } else {
+                activeCategories.push(cat);
+                element.classList.add('active');
+            }
+            nextQuestion();
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                let temp = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temp;
+            }
+            return array;
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-box').style.display = 'none';
+            
+            // Filtrar códigos según las categorías activas
+            const availableCodes = rawCodes.filter(item => activeCategories.includes(getCategoryOfCode(item.code)));
+            
+            if (availableCodes.length === 0) {
+                document.getElementById('question-text').innerText = "Selecciona al menos una categoría";
+                document.getElementById('options-container').innerHTML = '';
+                return;
+            }
+
+            // Elegir una pregunta al azar de los códigos válidos
+            const randomItem = availableCodes[Math.floor(Math.random() * availableCodes.length)];
+            currentQuestion = {
+                text: randomItem.text,
+                correct: randomItem.code,
+                options: [randomItem.code]
+            };
+
+            // Buscar 3 respuestas incorrectas al azar de la lista completa
+            let attempts = 0;
+            while (currentQuestion.options.length < 4 && attempts < 150) {
+                attempts++;
+                let randomIncorrect = rawCodes[Math.floor(Math.random() * rawCodes.length)].code;
+                if (!currentQuestion.options.includes(randomIncorrect)) {
+                    currentQuestion.options.push(randomIncorrect);
+                }
+            }
+
+            // Mezclar opciones
+            shuffle(currentQuestion.options);
+
+            // Pintar en pantalla
+            document.getElementById('question-text').innerText = currentQuestion.text;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(optionText => {
+                const button = document.createElement('button');
+                button.className = 'btn';
+                button.innerText = optionText;
+                button.onclick = () => checkAnswer(button, optionText);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedButton, selectedText) {
+            const allButtons = document.querySelectorAll('#options-container .btn');
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedText === currentQuestion.correct) {
+                selectedButton.classList.add('correct');
+                setTimeout(nextQuestion, 1500);
+            } else {
+                selectedButton.classList.add('incorrect');
+                const feedbackBox = document.getElementById('feedback-box');
+                feedbackBox.innerText = `La respuesta correcta era: ${currentQuestion.correct}`;
+                feedbackBox.style.display = 'block';
+                setTimeout(nextQuestion, 3000);
+            }
+        }
+
+        function openStudyModal() {
+            const container = document.getElementById('modal-list-container');
+            container.innerHTML = '';
+            let lastCategory = '';
+            
+            rawCodes.forEach(item => {
+                let currentCategory = '';
+                if (item.code.startsWith('Q') || item.code === 'RPT') {
+                    currentCategory = 'CÓDIGO INTERNACIONAL Q';
+                } else {
+                    currentCategory = `CÓDIGO ${item.code.charAt(0)}00`;
+                }
+
+                if (currentCategory !== lastCategory) {
+                    const titleDiv = document.createElement('div');
+                    titleDiv.className = 'category-title';
+                    titleDiv.innerText = currentCategory;
+                    container.appendChild(titleDiv);
+                    lastCategory = currentCategory;
+                }
+
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'code-row';
+                rowDiv.innerHTML = `<span class="code-num">${item.code}</span><span class="code-desc">${item.text}</span>`;
+                container.appendChild(rowDiv);
+            });
+
+            document.getElementById('study-modal').style.display = 'flex';
+        }
+
+        function closeStudyModal() {
+            document.getElementById('study-modal').style.display = 'none';
+        }
+
+        // Ejecutar inmediatamente
+        initFilters();
+        nextQuestion();
+    </script>
+</body>
+</html>
